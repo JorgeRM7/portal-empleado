@@ -97,11 +97,14 @@ function isoWeekStartDate(year, week) {
 const page = usePage();
 const auth = page.props.auth;
 
-const allowedFromDate = computed(() =>
-    false
-        ? null
-        : isoWeekStartDate(Number(minIsoYear.value), Number(minIsoWeek.value)),
-);
+// Solo se permite registrar de la semana en curso (lunes) en adelante.
+const allowedFromDate = computed(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = today.getDay() || 7; // lunes = 1 ... domingo = 7
+    today.setDate(today.getDate() - (day - 1));
+    return today;
+});
 // =======================================================
 // ========== GRUPOS DE INCIDENCIAS ==========
 const GROUPS = {
@@ -161,16 +164,7 @@ const disabledDates = computed(() => {
     const out = [];
     for (const k of busyMap.value.keys()) out.push(parseYmdToDate(k));
 
-    if (true) {
-        for (const week of blockedWeeks.value) {
-            let current = parseYmdToDate(week.start_week);
-            const end = parseYmdToDate(week.end_week);
-            while (current <= end) {
-                out.push(new Date(current));
-                current = addDays(current, 1);
-            }
-        }
-    }
+    // Las semanas bloqueadas por planta ya no restringen el registro.
     return out;
 });
 
